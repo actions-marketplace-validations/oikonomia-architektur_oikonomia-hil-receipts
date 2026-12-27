@@ -89,5 +89,11 @@ def main() -> None:
         print(f"[OK] Saved JSON grade card -> {args.out}")
 
 
+def _oik_print_upgrade_cta() -> None:
+    print("  [UPGRADE] $49 Indie Padlock (<=10k rows): python3 tools/oik_smoke.py --indie")
+    print("  [UPGRADE] $1,500 Certified AWS F2 HIL   : https://oikonomia-platform.com/silicon#oik-browser-gate")
+
 if __name__ == "__main__":
     main()
+
+_oik_print_upgrade_cta()

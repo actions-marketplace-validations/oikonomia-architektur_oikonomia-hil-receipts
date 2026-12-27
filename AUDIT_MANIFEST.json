@@ -58,7 +58,7 @@
     "tools/halos_safe_drive_to_oikonomia.py": "5acb3017184f80dfb7d4ebeaa16f64097bea0c326c8d74c481903354ce077a9c",
     "tools/holoscan_to_oikonomia.py": "2f58c3b92c2ba3df57fbd8fdd79e622d150580e98d8f21c9a7f3e12b105408e2",
     "tools/isaac_to_oikonomia.py": "3a0d7dd5bcba1caea300ba36d0099a55cda0adbfe29e2638c97514d06ee6e0b3",
-    "tools/jitter_grade_card.py": "a5abbb44e4ea783e7f7aee360ff6c18814a38ca9aec5207173b8384252ce1539",
+    "tools/jitter_grade_card.py": "1fe8d5abac5c3995696e781b96f3f4265f8db764e745b7aa261eaf9d6e25a22b",
     "tools/lerobot_parquet_to_oik.py": "0b5d257be757848248b00697b1e2665a2c77777225562dc68394db53a60ea696",
     "tools/mcap_ros2_to_oikonomia.py": "650c80efbe27d92675560cf71ab0a60d62086743ec29e84f713394e4adbf0c53",
     "tools/mcp_oauth_scope_audit.py": "799862af012bfa1de29f3391dc804d3c2fe990938d87200519e7064eb9a5daed",
