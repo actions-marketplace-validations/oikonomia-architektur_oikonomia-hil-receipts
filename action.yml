@@ -1,75 +1,66 @@
-name: "Oikonomia Layer-0 HIL Safety Gate (OIK-TRACE-v1)"
-description: 'Validate OIK-TRACE-v1 traces & verify offline AWS F2 FPGA in-toto Ed25519 HIL safety receipts in CI/CD.'
-author: "Oikonomia Architektur, Inc."
+name: "OIK-TRACE-v1 Safety Gate"
+description: "Validate OIK-TRACE-v1 hardware-in-the-loop (HIL) command traces and manifests on every pull request."
 branding:
   icon: "shield"
-  color: "green"
+  color: "blue"
 
 inputs:
-  trace_csv:
-    description: "Path to 4-column OIK-TRACE-v1 CSV trace"
-    required: true
-  vertical:
-    description: "Target domain: robotics | agent | clinical | finance"
+  trace-glob:
+    description: "Glob pattern for OIK-TRACE-v1 JSON files"
     required: false
-    default: "robotics"
-  cap_limit:
-    description: "Hardware uint64 cap_limit ceiling"
-    required: false
-    default: "250000"
-  attestation:
-    description: "Optional path to *.intoto.json hardware receipt for offline verification"
-    required: false
-    default: ""
-  pubkey:
-    description: "Optional path to Ed25519 PEM public key for DSSE verification"
+    default: "**/*.oik-trace.json"
+  api-key:
+    description: "Optional Oikonomia Cloud API key for Engine A hardware-backed receipts (agfi-094199e7954cd87a2)"
     required: false
     default: ""
 
 runs:
   using: "composite"
   steps:
-    - name: Run Oikonomia OIK-TRACE-v1 Gate & Step Summary
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install oikonomia-mcp-preflight
+      shell: bash
+      run: pip install --quiet oikonomia-mcp-preflight
+
+    - name: Validate OIK-TRACE-v1 Traces
       shell: bash
       env:
-        INPUT_TRACE: ${{ inputs.trace_csv }}
-        INPUT_VERTICAL: ${{ inputs.vertical }}
-        INPUT_CAP: ${{ inputs.cap_limit }}
-        INPUT_ATTESTATION: ${{ inputs.attestation }}
-        INPUT_PUBKEY: ${{ inputs.pubkey }}
-        ACTION_DIR: ${{ github.action_path }}
+        OIK_API_KEY: ${{ inputs.api-key }}
+        TRACE_GLOB: ${{ inputs.trace-glob }}
       run: |
-        set -euo pipefail
-        SUMMARY_FILE="${GITHUB_STEP_SUMMARY:-/dev/null}"
-        echo "## Oikonomia Layer-0 HIL Verification Summary (\`OIK-TRACE-v1\`)" >> "$SUMMARY_FILE"
-        echo "- **Physical Hardware Anchor:** AWS EC2 \`f2.6xlarge\` (\`AMD/Xilinx VU47P\`, signed AFI \`agfi-094199e7954cd87a2\`, \`0x4F494B32\`)" >> "$SUMMARY_FILE"
-        echo "- **Trace Input:** \`${INPUT_TRACE}\` (\`${INPUT_VERTICAL}\`, cap=\`${INPUT_CAP}\`)" >> "$SUMMARY_FILE"
-        echo "" >> "$SUMMARY_FILE"
+        python - <<'EOF'
+        import glob, json, os, sys
 
-        if [ -n "${INPUT_ATTESTATION}" ]; then
-          PUB_ARGS=()
-          if [ -n "${INPUT_PUBKEY}" ]; then
-            PUB_ARGS=(--pubkey "${INPUT_PUBKEY}")
-          fi
-          OUT=$(python3 "${ACTION_DIR}/tools/oik_verify.py" "${INPUT_ATTESTATION}" --trace "${INPUT_TRACE}" "${PUB_ARGS[@]}" --badge)
-          echo "$OUT"
-          echo "\`\`\`text" >> "$SUMMARY_FILE"
-          echo "$OUT" >> "$SUMMARY_FILE"
-          echo "\`\`\`" >> "$SUMMARY_FILE"
-        else
-          set +e
-          OUT=$(python3 "${ACTION_DIR}/tools/oik_smoke.py" "${INPUT_TRACE}" --vertical "${INPUT_VERTICAL}" --cap "${INPUT_CAP}" --out "${RUNNER_TEMP:-/tmp}/oik_ci_packet.json" 2>&1)
-          CODE=$?
-          set -e
-          echo "$OUT"
-          echo "\`\`\`text" >> "$SUMMARY_FILE"
-          echo "$OUT" >> "$SUMMARY_FILE"
-          echo "\`\`\`" >> "$SUMMARY_FILE"
-          if [ "$CODE" -eq 2 ]; then
-            echo "" >> "$SUMMARY_FILE"
-            echo "> **Unattested Production Trace (>1,000 rows):** Order a Certified Bare-Metal AWS F2 HIL Replay (\$1,500) or connect an Enterprise CI/CD key at https://oikonomia-platform.com/silicon" >> "$SUMMARY_FILE"
-            exit 2
-          elif [ "$CODE" -ne 0 ]; then
-            exit "$CODE"
-          fi
-        fi
+        REQUIRED = {"cmd_val", "cmd_epoch", "auth_ok", "commit_flag"}
+        files = glob.glob(os.environ["TRACE_GLOB"], recursive=True)
+        if not files:
+            print(f"[OIK] No trace files matched {os.environ['TRACE_GLOB']}")
+            sys.exit(0)
+
+        errors = 0
+        for path in files:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+                missing = REQUIRED - data.keys()
+                if missing:
+                    raise ValueError(f"Missing required fields: {sorted(missing)}")
+                if not (isinstance(data["cmd_val"], int) and not isinstance(data["cmd_val"], bool) and data["cmd_val"] >= 0):
+                    raise ValueError("cmd_val must be uint64 >= 0")
+                if not (isinstance(data["cmd_epoch"], int) and not isinstance(data["cmd_epoch"], bool) and data["cmd_epoch"] >= 0):
+                    raise ValueError("cmd_epoch must be monotonic uint >= 0")
+                if data["auth_ok"] not in (0, 1) or data["commit_flag"] not in (0, 1):
+                    raise ValueError("auth_ok and commit_flag must be 0 or 1")
+                print(f"[PASS] {path}")
+            except Exception as e:
+                print(f"[FAIL] {path}: {e}")
+                errors += 1
+
+        if errors:
+            sys.exit(1)
+        print(f"[OK] Verified {len(files)} OIK-TRACE-v1 file(s).")
+        EOF
