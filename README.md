@@ -134,3 +134,27 @@ Every domain normalizer below converts real logs into the exact same 4-column `O
 | **GitHub Code Scanning SARIF v2.1.0 Exporter** | `tools/oik_sarif_export.py` | `python3 tools/oik_sarif_export.py samples/ros2_servo_100us_1k.csv` |
 | **Mega Omniverse & Multi-Agent Fleet Bundler** | `tools/oik_fleet_rollout_pack.py` | `python3 tools/oik_fleet_rollout_pack.py --demo --units 8 --steps-per-unit 300` |
 
+### Wave-3 Enterprise & Consumer Trust Extensions
+
+All Wave-3 enterprise compliance bridges and consumer/prosumer safety tools execute on **Python 3.10+ stdlib** (or zero-dependency static HTML) with **zero software FPGA simulation** and **$0.00/hr idle cloud burn**, anchored to physical AWS EC2 `f2.6xlarge` (`AMD/Xilinx VU47P`, `agfi-094199e7954cd87a2`, `MAGIC_ID = 0x4F494B32`) HIL verification evidence:
+
+| Deliverable / Policy | Path | 1-Command Quickstart (`--demo` / Offline Check) |
+| :--- | :--- | :--- |
+| **0x4F494B32 Binary Merkle Flight Recorder** | `tools/oik_merkle_ledger.py` | `python3 tools/oik_merkle_ledger.py --demo --prove-index 0` |
+| **Zero-Pickle LeRobot v3 (`LIBERO_LeRobot_v3`)** | `tools/lerobot_parquet_to_oik.py` | `python3 tools/lerobot_parquet_to_oik.py --demo` |
+| **LangGraph / CrewAI / OpenAI Agent Hooks** | `sdk/agent_hooks.py` | `python3 sdk/agent_hooks.py --self-test` |
+| **Koop MCP & AIUC-1 (D003/D004) Insurer Bridge** | `tools/oik_insurer_bridge.py` | `python3 tools/oik_insurer_bridge.py receipts/oikonomia_reference_attestation.intoto.json` |
+| **PX4 `.ulg` & ArduPilot Bridge (`FAA-2026-9937-0004`)** | `tools/px4_ardupilot_to_oik.py` | `python3 tools/px4_ardupilot_to_oik.py --mode px4 --demo` |
+| **50ms OT Modbus/DNP3 (`IEC 62443-2-1:2024`)** | `tools/ot_modbus_dnp3_to_oik.py` | `python3 tools/ot_modbus_dnp3_to_oik.py --protocol modbus --demo` |
+| **NemoClaw DCO Recipe & Holoscan 5.0 Skill** | `recipes/nemoclaw-community/` ? `skills/holoscan-5/SKILL.md` | DCO-ready container recipe & HoloHub 2.0 temporal contract |
+| **15s OS Stress-Guardrail Jitter Benchmark** | `tools/measure_host_os_jitter.py` | `python3 tools/measure_host_os_jitter.py --stress-guardrail` |
+| **Insurance (15%/27%) & Stripe ACH ROI CLI** | `tools/oik_roi_calc.py` | `python3 tools/oik_roi_calc.py --annual-premium 85000` |
+| **Consumer "Hardware Verified" Padlock HTML** | `consumer/padlock_verify.html` | Offline drag-and-drop `in-toto` receipt viewer (`0x4F494B32`) |
+| **Personal AI Bank-Account Circuit Breaker** | `sdk/spend_breaker.py` | `python3 sdk/spend_breaker.py --demo --budget-usd 5.00` |
+| **Dashcam/Creator C2PA No-Delete Seal** | `tools/c2pa_omission_seal.py` | `python3 tools/c2pa_omission_seal.py --demo` |
+| **Shareable PC/Jetson/Drone Jitter Grade Card** | `tools/jitter_grade_card.py` | `python3 tools/jitter_grade_card.py` |
+| **Offline Zero-PHI Family MAR & Bill Check** | `tools/family_mar_bill_check.py` | `python3 tools/family_mar_bill_check.py --demo` |
+| **Citation, Supply-Chain & Defensive Ethics** | `CITATION.cff` ? `SECURITY.md` ? `ETHICAL_USE.md` | CFF 1.2.0, OpenSSF SHA-pinning & defensive-only policy |
+
+---
+? 2026 NVIDIA, the NVIDIA logo, Brev, Halos, Holoscan, IGX, Isaac, Jetson, and NemoClaw are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and other countries.
