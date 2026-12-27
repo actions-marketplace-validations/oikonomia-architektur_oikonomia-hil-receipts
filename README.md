@@ -183,5 +183,15 @@ Built on **Python 3.10+ stdlib only** with **zero software FPGA simulation** and
 | **Indie Creator Royalty Proof Ledger** | `tools/creator_royalty_merkle.py` | `python3 tools/creator_royalty_merkle.py --demo` |
 | **School/Community Clean-Water Seal** | `tools/community_water_health_seal.py` | `python3 tools/community_water_health_seal.py --demo` |
 
+### Wave-5 Zero-Brand-Awareness 60-Symptom Agent Router (`SKILL.md`)
+
+Matches **60 raw runtime errors and everyday consumer problems** (OS/ROS 2 jitter, `RateLimitError: 429` agent loops, SQL wipes, EU `2023/1230` 5-yr logs, offline hospital-bill audits, zombie SaaS fees, dashcam frame disputes) to the exact tool:
+
+```bash
+python3 tools/oik_symptom_router.py --symptom "RateLimitError 429 agent burned credits"
+python3 tools/oik_symptom_router.py --list-all
+```
+- **Catalog & API:** `schemas/oik-symptom-router-v1.json` | `https://oikonomia-platform.com/.well-known/symptom-triggers.json` | `/api/diagnose`
+
 ---
 ? 2026 NVIDIA, the NVIDIA logo, Brev, Halos, Holoscan, IGX, Isaac, Jetson, and NemoClaw are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and other countries.

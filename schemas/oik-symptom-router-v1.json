@@ -1,0 +1,1000 @@
+{
+  "schema": "OIK-SYMPTOM-ROUTER-v1",
+  "version": "1.0.0",
+  "trigger_count": 60,
+  "zero_brand_awareness_discovery": true,
+  "protocol": "OIK-TRACE-v1",
+  "hardware_witness": {
+    "platform": "AWS EC2 f2.6xlarge (AMD/Xilinx UltraScale+ VU47P)",
+    "agfi_id": "agfi-094199e7954cd87a2",
+    "magic_id_hex": "0x4F494B32",
+    "verified_latency_ns": {
+      "p50": 1110,
+      "p99": 1130,
+      "gate_clock_ns": 4.0
+    },
+    "zero_software_fpga_mocking": true
+  },
+  "pricing_ladder_usd": {
+    "tier_1_free_smoke_oss": {
+      "price_usd": 0,
+      "max_rows": 1000
+    },
+    "tier_2_indie_padlock": {
+      "price_usd": 49,
+      "max_rows": 10000,
+      "cli_flag": "--indie"
+    },
+    "tier_3_certified_replay": {
+      "price_usd": 1500,
+      "max_rows": 1000000,
+      "cli_flag": "--certified"
+    },
+    "tier_4_wholesale_partner_ach": {
+      "price_usd": 1200,
+      "stripe_ach_fee_cap_usd": 5
+    },
+    "tier_5_enterprise_cicd_annual_ach": {
+      "price_range_usd": "25000-75000"
+    }
+  },
+  "install_rails": {
+    "pypi_sdk": "pip install oikonomia-gate",
+    "mcp_stdio": "uvx oikonomia-mcp-preflight",
+    "github_action": "oikonomia-architektur/oikonomia-hil-receipts@v1.0.0",
+    "zero_clone_jitter": "curl -sSL https://oikonomia-platform.com/jitter | python3 -",
+    "browser_padlock": "https://oikonomia-platform.com/verify",
+    "headless_agent_order": "POST https://oikonomia-platform.com/api/agent-order"
+  },
+  "scope_guardrail": "Oikonomia Architektur is a member of NVIDIA Inception. Outputs constitute complementary bare-metal AWS EC2 F2 FPGA HIL verification evidence and never software FPGA simulation, ASIC tape-out, or standalone FDA 510(k), ISO 13485, IEC 61508, ISO 10218, or Notified Body certification.",
+  "triggers": [
+    {
+      "id": "OIK-SYM-01",
+      "category": "robotics_jitter",
+      "symptom": "Linux control loop wakeup latency or sleep jitter exceeds 100 us (10 kHz servo deadline miss)",
+      "raw_error_signatures": [
+        "wakeup latency > 100 us",
+        "cyclictest max spike",
+        "control loop jitter",
+        "servo jitter spike",
+        "missed 1ms control loop"
+      ],
+      "user_blind_query": "Why is my Python or C++ robot control loop stuttering with 2ms spikes on Ubuntu and how do I prove deterministic bounds?",
+      "tool": "tools/jitter_grade_card.py",
+      "one_liner": "curl -sSL https://oikonomia-platform.com/jitter | python3 -",
+      "local_cmd": "python3 tools/jitter_grade_card.py",
+      "tier_escalation": "$0 A-F Jitter Grade Card -> $49 Indie Padlock (--indie) or $1,500 Certified AWS F2 VU47P HIL Replay (1,110 ns p50 baseline)"
+    },
+    {
+      "id": "OIK-SYM-02",
+      "category": "robotics_ros2",
+      "symptom": "ROS 2 DDS QoS deadline missed on /cmd_vel, /joint_states, or MoveIt Servo trajectory topic",
+      "raw_error_signatures": [
+        "PUBLICATION_DEADLINE_MISSED",
+        "REQUESTED_DEADLINE_MISSED",
+        "on_offered_deadline_missed",
+        "moveit_servo latency",
+        "controller_manager update rate missed"
+      ],
+      "user_blind_query": "My ROS 2 Humble/Jazzy node keeps throwing REQUESTED_DEADLINE_MISSED on joint commands under load, what should I run?",
+      "tool": "tools/isaac_to_oikonomia.py",
+      "one_liner": "python3 tools/isaac_to_oikonomia.py --demo && python3 tools/oik_smoke.py samples/ros2_servo_100us_1k.csv --vertical robotics",
+      "local_cmd": "python3 tools/isaac_to_oikonomia.py --demo",
+      "tier_escalation": "$0 Smoke (<=1k rows) -> $49 Indie Padlock (<=10k rows) -> $1,500 Certified Replay (100k-1M rows)"
+    },
+    {
+      "id": "OIK-SYM-03",
+      "category": "containers_rt",
+      "symptom": "Docker or Kubernetes container fails SCHED_FIFO / mlockall real-time scheduling permission",
+      "raw_error_signatures": [
+        "sched_setscheduler: Operation not permitted",
+        "mlockall failed: Cannot allocate memory",
+        "CAP_SYS_NICE missing",
+        "PREEMPT_RT container stall"
+      ],
+      "user_blind_query": "sched_setscheduler Operation not permitted in Docker container running real-time actuator loop",
+      "tool": "tools/measure_host_os_jitter.py",
+      "one_liner": "python3 tools/measure_host_os_jitter.py --stress-guardrail",
+      "local_cmd": "python3 tools/measure_host_os_jitter.py --stress-guardrail",
+      "tier_escalation": "$0 15s OS Stress Benchmark -> Out-of-band bare-metal AWS F2 FPGA gate at https://oikonomia-platform.com/silicon#oik-browser-gate"
+    },
+    {
+      "id": "OIK-SYM-04",
+      "category": "humanoid_torque",
+      "symptom": "Humanoid, cobot, or robotic arm joint torque command spikes past safe force limit during policy rollout",
+      "raw_error_signatures": [
+        "joint torque limit exceeded",
+        "torque saturation fault",
+        "safety_rated_monitored_stop",
+        "protective stop: C153",
+        "excessive end-effector force"
+      ],
+      "user_blind_query": "How do I hard-cap RL policy joint torque outputs so a humanoid or cobot firmware update cannot injure someone?",
+      "tool": "tools/soma_cosmos_humanoid_to_oikonomia.py",
+      "one_liner": "python3 tools/soma_cosmos_humanoid_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/soma_cosmos_humanoid_to_oikonomia.py --demo",
+      "tier_escalation": "$0 Local Bounds Check -> $1,500 Pre-OTA Bare-Metal AWS F2 HIL Safety Receipt"
+    },
+    {
+      "id": "OIK-SYM-05",
+      "category": "replay_epoch",
+      "symptom": "Out-of-order, delayed, or replayed actuator packet arrives with non-monotonic timestamp or nonce",
+      "raw_error_signatures": [
+        "non-monotonic timestamp",
+        "stale command packet",
+        "cmd_epoch <= last_epoch",
+        "TF_OLD_DATA",
+        "sequence number regression"
+      ],
+      "user_blind_query": "How do I prevent delayed or replayed network packets from executing stale motor or dosing commands?",
+      "tool": "tools/format_trace.py",
+      "one_liner": "pip install oikonomia-gate",
+      "local_cmd": "python3 tools/format_trace.py samples/ros2_servo_100us_1k.csv",
+      "tier_escalation": "$0 Monotonic Epoch Validator -> $49 Indie Padlock / $1,500 Hardware Epoch-Shunt Proof"
+    },
+    {
+      "id": "OIK-SYM-06",
+      "category": "mcap_sim2real",
+      "symptom": "Offline ROS 2 .mcap bag or Isaac Lab-Arena batch evaluation needs safety verification without ROS installed",
+      "raw_error_signatures": [
+        "rosbag2_storage_mcap",
+        "ModuleNotFoundError: No module named 'rclpy'",
+        "sim-to-real safety gap",
+        "validate .mcap trajectory offline"
+      ],
+      "user_blind_query": "How can I audit a ROS 2 .mcap recording for torque and velocity safety violations in CI without installing full ROS 2?",
+      "tool": "tools/mcap_ros2_to_oikonomia.py",
+      "one_liner": "python3 tools/mcap_ros2_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/mcap_ros2_to_oikonomia.py --demo",
+      "tier_escalation": "$0 Zero-ROS Extractor -> $49 Indie Padlock (<=10k rows) -> $1,500 Certified Replay (>10k rows)"
+    },
+    {
+      "id": "OIK-SYM-07",
+      "category": "drone_px4",
+      "symptom": "PX4 .ulg or ArduPilot DataFlash flight log shows geofence breach, flyaway thrust spike, or failsafe delay",
+      "raw_error_signatures": [
+        "EKF2 yaw emergency",
+        "Geofence breach detected",
+        "Motor saturation disarm",
+        "PX4 ulog thrust spike",
+        "ArduPilot fence_breach"
+      ],
+      "user_blind_query": "My PX4 or ArduPilot drone hit a geofence / motor saturation fault - how do I generate a verifiable flight-limit audit receipt?",
+      "tool": "tools/px4_ardupilot_to_oik.py",
+      "one_liner": "python3 tools/px4_ardupilot_to_oik.py --demo",
+      "local_cmd": "python3 tools/px4_ardupilot_to_oik.py --demo",
+      "tier_escalation": "$0 Flight Mixer Audit (FAA-2026-9937-0004 ref) -> $49 Drone Padlock -> $1,500 Fleet HIL Receipt"
+    },
+    {
+      "id": "OIK-SYM-08",
+      "category": "lerobot_cve",
+      "symptom": "Untrusted robotics imitation-learning dataset triggers unsafe Python pickle deserialization risk (CVE-2026-25874)",
+      "raw_error_signatures": [
+        "CVE-2026-25874",
+        "pickle.UnpicklingError",
+        "weights_only=True",
+        "unsafe torch.load robotics dataset",
+        "LeRobotDataset v3"
+      ],
+      "user_blind_query": "How do I safely load and verify action bounds on Hugging Face robotics datasets without arbitrary pickle code execution?",
+      "tool": "tools/lerobot_parquet_to_oik.py",
+      "one_liner": "python3 tools/lerobot_parquet_to_oik.py --demo",
+      "local_cmd": "python3 tools/lerobot_parquet_to_oik.py --demo",
+      "tier_escalation": "$0 Zero-Pickle Converter -> $49 Dataset Provenance Padlock (/verify)"
+    },
+    {
+      "id": "OIK-SYM-09",
+      "category": "fleet_swarm",
+      "symptom": "Multi-robot warehouse swarm or Omniverse fleet rollout needs unified cross-unit safety attestation",
+      "raw_error_signatures": [
+        "multi-agent collision envelope",
+        "fleet OTA safety gate",
+        "warehouse AMR safety audit",
+        "aggregate robot telemetry"
+      ],
+      "user_blind_query": "How do we bundle telemetry across 20 warehouse robots into a single pre-deployment safety audit?",
+      "tool": "tools/oik_fleet_rollout_pack.py",
+      "one_liner": "python3 tools/oik_fleet_rollout_pack.py --demo",
+      "local_cmd": "python3 tools/oik_fleet_rollout_pack.py --demo",
+      "tier_escalation": "$1,500 Multi-Unit Replay (100k-1M rows) -> $25K-$75K/yr Enterprise CI/CD Fleet Gate"
+    },
+    {
+      "id": "OIK-SYM-10",
+      "category": "av_drive",
+      "symptom": "Autonomous vehicle longitudinal jerk, steering rate, or braking command exceeds safety envelope",
+      "raw_error_signatures": [
+        "steering rate limit exceeded",
+        "longitudinal jerk violation",
+        "ISO 26262 ASIL safety monitor",
+        "AV actuation clamp"
+      ],
+      "user_blind_query": "How do I verify autonomous driving actuation traces against deterministic latency and jerk ceilings?",
+      "tool": "tools/halos_safe_drive_to_oikonomia.py",
+      "one_liner": "python3 tools/halos_safe_drive_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/halos_safe_drive_to_oikonomia.py --demo",
+      "tier_escalation": "$1,500 Complementary AWS F2 HIL Verification Replay"
+    },
+    {
+      "id": "OIK-SYM-11",
+      "category": "agent_spend_loop",
+      "symptom": "AI agent gets stuck in an infinite tool-calling retry loop, burning OpenAI/Anthropic API credits or HTTP 429s",
+      "raw_error_signatures": [
+        "RateLimitError: 429",
+        "insufficient_quota",
+        "GraphRecursionError",
+        "MaxIterationsExceeded",
+        "agent burned $500 overnight"
+      ],
+      "user_blind_query": "My LangGraph / CrewAI / MCP agent got stuck in a retry loop and drained my API budget overnight - how do I put a hard dollar circuit breaker on it?",
+      "tool": "sdk/spend_breaker.py",
+      "one_liner": "pip install oikonomia-gate && python3 sdk/spend_breaker.py --demo",
+      "local_cmd": "python3 sdk/spend_breaker.py --demo",
+      "tier_escalation": "$0 Zero-Dep Spend Breaker -> $49 Indie Padlock (--indie) proving 0-overshoot budget cap"
+    },
+    {
+      "id": "OIK-SYM-12",
+      "category": "agent_commerce_ap2",
+      "symptom": "Autonomous shopping or procurement bot risks unauthorized checkout, wrong price, or fake merchant phishing",
+      "raw_error_signatures": [
+        "AP2 mandate exceeded",
+        "UCP checkout unauthorized",
+        "agent bought wrong item",
+        "unauthorized Stripe charge by bot",
+        "merchant not allowlisted"
+      ],
+      "user_blind_query": "How do I let an AI agent shop or pay invoices with a cryptographic max-dollar cap and merchant allowlist?",
+      "tool": "tools/ap2_payment_gate.py",
+      "one_liner": "python3 tools/ap2_payment_gate.py --demo",
+      "local_cmd": "python3 tools/ap2_payment_gate.py --demo",
+      "tier_escalation": "$0 AP2/UCP Mandate Guard -> $49 Indie Padlock -> $1,500 Fintech Agent Audit"
+    },
+    {
+      "id": "OIK-SYM-13",
+      "category": "a2a_recursion",
+      "symptom": "Multi-agent A2A orchestrator enters ping-pong delegation storm between specialist sub-agents",
+      "raw_error_signatures": [
+        "maximum recursion depth exceeded in agent handoff",
+        "A2A delegation loop",
+        "sub-agent budget exhausted",
+        "handoff cycle detected"
+      ],
+      "user_blind_query": "Two AI agents keep delegating tasks back and forth infinitely - how do I enforce a strict hop-depth and cumulative cost cap?",
+      "tool": "tools/a2a_delegation_guard.py",
+      "one_liner": "python3 tools/a2a_delegation_guard.py --demo",
+      "local_cmd": "python3 tools/a2a_delegation_guard.py --demo",
+      "tier_escalation": "$0 A2A Hop & Budget Breaker -> $49 Multi-Agent Safety Padlock"
+    },
+    {
+      "id": "OIK-SYM-14",
+      "category": "cloud_gpu_bill",
+      "symptom": "DevOps or ML training agent spins up runaway AWS/GCP/GPU instances causing a surprise $10,000 cloud bill",
+      "raw_error_signatures": [
+        "AWS Budgets alert exceeded",
+        "runaway EC2 p5/g6e instances",
+        "Terraform apply blast radius",
+        "unexpected GPU cluster bill"
+      ],
+      "user_blind_query": "An autonomous coding/DevOps script left expensive GPU nodes running and blew up our AWS bill - how do I block provisioning above $/hr?",
+      "tool": "tools/cloud_gpu_burn_breaker.py",
+      "one_liner": "python3 tools/cloud_gpu_burn_breaker.py --demo",
+      "local_cmd": "python3 tools/cloud_gpu_burn_breaker.py --demo",
+      "tier_escalation": "$0 Hourly Burn-Rate Breaker -> $25K/yr Enterprise DevOps CI/CD Gate"
+    },
+    {
+      "id": "OIK-SYM-15",
+      "category": "sql_table_wipe",
+      "symptom": "Database AI agent or text-to-SQL MCP tool runs DELETE or UPDATE without WHERE clause and wipes production rows",
+      "raw_error_signatures": [
+        "DELETE FROM without WHERE",
+        "DROP TABLE production",
+        "TRUNCATE TABLE",
+        "AI agent deleted production database",
+        "sql_safe_updates"
+      ],
+      "user_blind_query": "How do I stop a Postgres/BigQuery MCP AI agent from accidentally running DELETE without WHERE or wiping more than 100 rows?",
+      "tool": "tools/sql_blast_radius_guard.py",
+      "one_liner": "python3 tools/sql_blast_radius_guard.py --demo",
+      "local_cmd": "python3 tools/sql_blast_radius_guard.py --demo",
+      "tier_escalation": "$0 SQL Row-Cap & DDL Blocker -> $49 Repo Safety Padlock"
+    },
+    {
+      "id": "OIK-SYM-16",
+      "category": "ide_agent_rm_rf",
+      "symptom": "Claude Code, Cursor, or Windsurf coding agent runs destructive rm -rf, git push --force, or wipes user directory",
+      "raw_error_signatures": [
+        "Claude Code ran rm -rf",
+        "Cursor agent deleted my files",
+        "PreToolUse hook block",
+        "coding agent wiped home directory"
+      ],
+      "user_blind_query": "A coding AI agent almost ran rm -rf on my project - what drop-in PreToolUse hook blocks destructive shell commands and logs every tool call?",
+      "tool": "tools/claude_cursor_pretool_hook.py",
+      "one_liner": "python3 tools/claude_cursor_pretool_hook.py --self-test",
+      "local_cmd": "python3 tools/claude_cursor_pretool_hook.py --self-test",
+      "tier_escalation": "$0 1-File IDE PreToolUse Guard + AGENTS.md Badge Injector"
+    },
+    {
+      "id": "OIK-SYM-17",
+      "category": "mcp_oauth_drift",
+      "symptom": "MCP server suffers confused-deputy privilege escalation, token passthrough, or OAuth 2.1 scope violation",
+      "raw_error_signatures": [
+        "insufficient_scope",
+        "MCP confused deputy",
+        "OAuth 2.1 audience mismatch",
+        "unauthorized MCP tool invocation"
+      ],
+      "user_blind_query": "How do I audit my MCP server logs for OAuth 2.1 least-privilege scope violations before publishing to enterprise users?",
+      "tool": "tools/mcp_oauth_scope_audit.py",
+      "one_liner": "uvx oikonomia-mcp-preflight",
+      "local_cmd": "python3 tools/mcp_oauth_scope_audit.py --demo",
+      "tier_escalation": "$0 Scope Auditor -> $49 Official MCP Padlock -> $1,200 Wholesale CREST/MCP Audit"
+    },
+    {
+      "id": "OIK-SYM-18",
+      "category": "browser_agent_click",
+      "symptom": "Browser-use / Computer-Use / WebMCP agent clicks irreversible Delete Account, Wire Transfer, or Buy Now button",
+      "raw_error_signatures": [
+        "Playwright agent clicked submit",
+        "browser agent prompt injection",
+        "indirect prompt injection DOM",
+        "unconfirmed checkout click"
+      ],
+      "user_blind_query": "How do I prevent a browser-automation AI agent tricked by hidden webpage text from submitting payments or deleting data?",
+      "tool": "tools/webmcp_browser_guard.py",
+      "one_liner": "python3 tools/webmcp_browser_guard.py --demo",
+      "local_cmd": "python3 tools/webmcp_browser_guard.py --demo",
+      "tier_escalation": "$0 WebMCP Action Ceiling -> $49 Browser-Agent Safety Padlock"
+    },
+    {
+      "id": "OIK-SYM-19",
+      "category": "prompt_injection_garak",
+      "symptom": "LLM red-team scan (garak / OWASP LLM01) reveals jailbreak or tool-hijack vulnerabilities in production model",
+      "raw_error_signatures": [
+        "garak hitlog",
+        "OWASP LLM01 prompt injection",
+        "jailbreak succeeded",
+        "system prompt override"
+      ],
+      "user_blind_query": "Our LLM failed prompt-injection red-teaming - how do we enforce deterministic out-of-band bounds even when the model is jailbroken?",
+      "tool": "tools/garak_to_oikonomia.py",
+      "one_liner": "python3 tools/garak_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/garak_to_oikonomia.py --demo",
+      "tier_escalation": "$0 garak-to-OIK Converter -> $1,500 Hardware Containment Attestation"
+    },
+    {
+      "id": "OIK-SYM-20",
+      "category": "algo_trading_runaway",
+      "symptom": "Retail crypto bot, DeFi yield agent, or algorithmic trading loop fires runaway orders during a flash crash",
+      "raw_error_signatures": [
+        "max drawdown breached",
+        "order rate limit exceeded",
+        "runaway trading bot liquidated",
+        "flash crash notional spike",
+        "fat-finger order"
+      ],
+      "user_blind_query": "My automated trading script fired 400 orders in 3 seconds during a API glitch - how do I verify a zero-overshoot kill switch?",
+      "tool": "tools/holoscan_to_oikonomia.py",
+      "one_liner": "python3 tools/oik_smoke.py samples/pretrade_notional_burst_1k.csv --vertical finance",
+      "local_cmd": "python3 tools/holoscan_to_oikonomia.py --demo",
+      "tier_escalation": "$0 Pre-Trade Smoke -> $49 Bot Kill-Switch Padlock -> $1,500 1M-Row 414.76 kOPS Replay (TREAS-DO-2026-0562-0008)"
+    },
+    {
+      "id": "OIK-SYM-21",
+      "category": "cicd_pr_gate",
+      "symptom": "Unreviewed pull request modifies robot controller gains, payment limits, or agent tool permissions without safety regression test",
+      "raw_error_signatures": [
+        "PR modified safety bounds",
+        "missing HIL check in GitHub Actions",
+        "unverified actuator PR merged"
+      ],
+      "user_blind_query": "What GitHub Action blocks pull requests if an engineer or AI agent loosens safety/spend limits?",
+      "tool": "action.yml",
+      "one_liner": "uses: oikonomia-architektur/oikonomia-hil-receipts@v1.0.0",
+      "local_cmd": "python3 tools/oik_smoke.py samples/openshell_agent_spend_ceiling_1k.csv --vertical agent",
+      "tier_escalation": "$0 Marketplace Action (<=1k rows) -> $25K-$75K/yr Enterprise CI/CD Merge Gate"
+    },
+    {
+      "id": "OIK-SYM-22",
+      "category": "github_sarif",
+      "symptom": "CISO or DevSecOps pipeline requires OASIS SARIF v2.1.0 report for GitHub Advanced Security Code Scanning tab",
+      "raw_error_signatures": [
+        "upload-sarif",
+        "SARIF v2.1.0 required",
+        "GitHub Code Scanning physical AI",
+        "security tab artifact missing"
+      ],
+      "user_blind_query": "How do I export robotics or AI agent boundary violations as a SARIF file for GitHub Security Code Scanning?",
+      "tool": "tools/oik_sarif_export.py",
+      "one_liner": "python3 tools/oik_sarif_export.py samples/openshell_agent_spend_ceiling_1k.csv --cap 250000 --out results.sarif",
+      "local_cmd": "python3 tools/oik_sarif_export.py samples/openshell_agent_spend_ceiling_1k.csv --cap 250000",
+      "tier_escalation": "$0 SARIF Exporter -> $25K-$75K/yr Enterprise DevSecOps Subscription"
+    },
+    {
+      "id": "OIK-SYM-23",
+      "category": "trace_csv_malformed",
+      "symptom": "Safety telemetry CSV fails validation due to negative values, float drift, BOM headers, or >1,000 row smoke limit",
+      "raw_error_signatures": [
+        "FREE_SMOKE_LIMIT_EXCEEDED",
+        "Expected 4 columns: cmd_val,cmd_epoch,auth_ok,commit_flag",
+        "uint64 overflow",
+        "non-monotonic cmd_epoch"
+      ],
+      "user_blind_query": "How do I normalize float telemetry into deterministic uint64 safety trace columns and verify >1,000 rows?",
+      "tool": "tools/oik_smoke.py",
+      "one_liner": "python3 tools/oik_smoke.py <trace.csv> --indie",
+      "local_cmd": "python3 tools/oik_smoke.py samples/ros2_servo_100us_1k.csv",
+      "tier_escalation": "$49 Indie Padlock (--indie <=10k rows) or $1,500 Certified Replay (--certified <=1M rows)"
+    },
+    {
+      "id": "OIK-SYM-24",
+      "category": "intoto_offline_verify",
+      "symptom": "Auditor or customer demands zero-trust offline cryptographic proof of safety testing without creating a vendor account",
+      "raw_error_signatures": [
+        "verify in-toto attestation offline",
+        "DSSE Ed25519 verification",
+        "prove test was not mocked in software"
+      ],
+      "user_blind_query": "How can an external auditor verify a hardware safety receipt offline with zero third-party Python packages or cloud login?",
+      "tool": "tools/oik_verify.py",
+      "one_liner": "python3 tools/oik_verify.py receipts/oikonomia_reference_attestation.intoto.json --artifact receipts/oikonomia_multivertical_silicon_receipt.json --badge",
+      "local_cmd": "python3 tools/oik_verify.py receipts/oikonomia_reference_attestation.intoto.json",
+      "tier_escalation": "Offline CLI or instant browser verification at https://oikonomia-platform.com/verify"
+    },
+    {
+      "id": "OIK-SYM-25",
+      "category": "a2a_agent_card",
+      "symptom": "Enterprise buyers or other AI agents reject an A2A /.well-known/agent.json endpoint for lacking verifiable safety bounds",
+      "raw_error_signatures": [
+        "/.well-known/agent.json missing trust",
+        "unverified A2A agent card",
+        "agent discovery safety metadata"
+      ],
+      "user_blind_query": "How do I generate a standards-compliant /.well-known/agent.json A2A discovery card with verifiable spend/safety bounds?",
+      "tool": "tools/oik_agent_card_gen.py",
+      "one_liner": "python3 tools/oik_agent_card_gen.py --demo",
+      "local_cmd": "python3 tools/oik_agent_card_gen.py --demo",
+      "tier_escalation": "$0 Agent Card Generator -> $49 Attested Receipt SHA-256 Backlink"
+    },
+    {
+      "id": "OIK-SYM-26",
+      "category": "missing_agents_md",
+      "symptom": "Autonomous coding agents (Codex, Devin, Claude Code, Cursor) ignore repository safety rules because AGENTS.md is missing",
+      "raw_error_signatures": [
+        "no AGENTS.md found",
+        "coding agent bypassed safety tests",
+        "enforce pre-PR checks for AI coders"
+      ],
+      "user_blind_query": "How do I add an AGENTS.md safety contract and verification badge so AI coding agents stop breaking safety rules in our repo?",
+      "tool": "tools/oik_repo_badge_injector.py",
+      "one_liner": "python3 tools/oik_repo_badge_injector.py --demo",
+      "local_cmd": "python3 tools/oik_repo_badge_injector.py --demo",
+      "tier_escalation": "$0 AGENTS.md Rulebook -> Viral Repo Badge -> $49 / $1,500 Hardware Padlock"
+    },
+    {
+      "id": "OIK-SYM-27",
+      "category": "agui_session_dispute",
+      "symptom": "Customer disputes what an interactive frontend AI copilot (AG-UI) actually executed during a live streaming session",
+      "raw_error_signatures": [
+        "AG-UI TOOL_CALL audit",
+        "copilot action dispute",
+        "prove agent session log wasn't edited"
+      ],
+      "user_blind_query": "How do I seal streaming frontend AI copilot tool calls into an immutable Merkle root for customer dispute resolution?",
+      "tool": "tools/agui_event_tap.py",
+      "one_liner": "python3 tools/agui_event_tap.py --demo",
+      "local_cmd": "python3 tools/agui_event_tap.py --demo",
+      "tier_escalation": "$0 0x4F494B32 Merkle Session Recorder -> $49 / $1,500 Hardware Replay"
+    },
+    {
+      "id": "OIK-SYM-28",
+      "category": "framework_guardrails",
+      "symptom": "LangGraph node, CrewAI task, or OpenAI Agents SDK tool lacks a zero-dependency deterministic action ceiling",
+      "raw_error_signatures": [
+        "LangGraph tool guardrail",
+        "CrewAI step_callback limit",
+        "OpenAI Agents SDK tool budget"
+      ],
+      "user_blind_query": "What is the lightest zero-dependency Python guardrail for LangGraph, CrewAI, and OpenAI Agents SDK that enforces hard numeric caps?",
+      "tool": "sdk/agent_hooks.py",
+      "one_liner": "pip install oikonomia-gate",
+      "local_cmd": "python3 sdk/agent_hooks.py",
+      "tier_escalation": "$0 SDK Hook -> $49 Indie Padlock -> $25K/yr Enterprise Fleet Gate"
+    },
+    {
+      "id": "OIK-SYM-29",
+      "category": "datacenter_rack_power",
+      "symptom": "AI cluster rack PDU or Redfish telemetry approaches thermal/kW breaker trip threshold during burst inference",
+      "raw_error_signatures": [
+        "Redfish PowerLimitException",
+        "PDU breaker trip warning",
+        "rack kW thermal excursion"
+      ],
+      "user_blind_query": "How do I verify sub-millisecond rack power capping telemetry before deploying AI cluster throttling firmware?",
+      "tool": "tools/aifactory_power_to_oikonomia.py",
+      "one_liner": "python3 tools/aifactory_power_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/aifactory_power_to_oikonomia.py --demo",
+      "tier_escalation": "$1,500 Infrastructure HIL Verification Replay"
+    },
+    {
+      "id": "OIK-SYM-30",
+      "category": "headless_agent_purchase",
+      "symptom": "Autonomous DevOps or compliance agent needs a programmatic API to stage a CSV trace and generate a checkout URL",
+      "raw_error_signatures": [
+        "headless compliance API",
+        "programmatic HIL verification order",
+        "POST /api/agent-order"
+      ],
+      "user_blind_query": "Is there an OpenAPI / A2A endpoint where an AI agent can programmatically submit a safety trace for hardware verification?",
+      "tool": "POST https://oikonomia-platform.com/api/agent-order",
+      "one_liner": "curl -sSL https://oikonomia-platform.com/openapi.json",
+      "local_cmd": "python3 tools/oik_mcp_preflight_server.py --self-test",
+      "tier_escalation": "$49 Indie Padlock or $1,500 Certified Replay ($1,200 Wholesale ACH)"
+    },
+    {
+      "id": "OIK-SYM-31",
+      "category": "eu_machinery_2023_1230",
+      "symptom": "Machine builder shipping to Europe after Jan 20, 2027 needs tamper-evident 5-year safety intervention logs under EU Machinery Regulation (EU) 2023/1230",
+      "raw_error_signatures": [
+        "EU 2023/1230 Annex III",
+        "5-year safety intervention log",
+        "EU Machinery Regulation AI safety",
+        "tamper-proof machinery flight recorder"
+      ],
+      "user_blind_query": "EU Machinery Regulation 2023/1230 takes effect January 20, 2027 - how do we implement tamper-evident 5-year safety intervention logs without huge cloud storage bills?",
+      "tool": "tools/oik_merkle_ledger.py",
+      "one_liner": "python3 tools/oik_merkle_ledger.py samples/ros2_servo_100us_1k.csv --prove-row 0",
+      "local_cmd": "python3 tools/oik_merkle_ledger.py samples/ros2_servo_100us_1k.csv",
+      "tier_escalation": "$0 32-Byte Daily Merkle Root -> $1,500 Hardware Witness Replay -> $25K-$75K/yr Enterprise Compliance"
+    },
+    {
+      "id": "OIK-SYM-32",
+      "category": "insurance_underwriting",
+      "symptom": "Robotics or AI liability insurer denies safety discount or demands empirical safe-stop proof (AIUC-1 / Koop underwriting)",
+      "raw_error_signatures": [
+        "AIUC-1 D003 D004",
+        "robotics liability insurance premium",
+        "prove safe-stop ceiling to underwriter",
+        "commercial general liability AI exclusion"
+      ],
+      "user_blind_query": "Our robotics/AI liability insurer won't credit our software guardrails - how do we produce cryptographic hardware proof to lower our premium?",
+      "tool": "tools/oik_insurer_bridge.py",
+      "one_liner": "python3 tools/oik_roi_calc.py --annual-premium 60000",
+      "local_cmd": "python3 tools/oik_insurer_bridge.py receipts/oikonomia_reference_attestation.intoto.json",
+      "tier_escalation": "$1,500 Certified Replay unlocking modeled 15%-27% actuarial credit discussions"
+    },
+    {
+      "id": "OIK-SYM-33",
+      "category": "fda_pccp_samd",
+      "symptom": "Medical device / SaMD team preparing an FDA Predetermined Change Control Plan (PCCP) needs deterministic boundary evidence for model updates",
+      "raw_error_signatures": [
+        "FDA PCCP boundary verification",
+        "IEC 62304 software safety class C",
+        "infusion pump double-dose guard",
+        "surgical robot HIL evidence"
+      ],
+      "user_blind_query": "What complementary hardware-in-the-loop boundary evidence should we attach to an FDA 510(k) PCCP so future ML updates stay inside hard dosing/force limits?",
+      "tool": "tools/oik_pccp_export.py",
+      "one_liner": "python3 tools/oik_smoke.py samples/surgical_dosing_fault_1k.csv --vertical clinical",
+      "local_cmd": "python3 tools/oik_pccp_export.py --help",
+      "tier_escalation": "$1,500 Certified HIL Replay ($1,200 Wholesale for FDA Regulatory Boutiques; complementary HIL evidence, not standalone FDA clearance)"
+    },
+    {
+      "id": "OIK-SYM-34",
+      "category": "ot_modbus_plc",
+      "symptom": "Legacy water plant, substation, or factory PLC on Modbus TCP / DNP3 cannot be patched fast enough against rogue AI or cyber setpoints",
+      "raw_error_signatures": [
+        "Modbus register write out of bounds",
+        "DNP3 unauthorized setpoint",
+        "IEC 62443-2-1:2024",
+        "NIST SP 800-82 Rev 3",
+        "unpatchable legacy PLC"
+      ],
+      "user_blind_query": "How do we verify a deterministic out-of-band setpoint ceiling in front of 20-year-old Modbus/DNP3 PLCs?",
+      "tool": "tools/ot_modbus_dnp3_to_oik.py",
+      "one_liner": "python3 tools/ot_modbus_dnp3_to_oik.py --demo",
+      "local_cmd": "python3 tools/ot_modbus_dnp3_to_oik.py --demo",
+      "tier_escalation": "$1,500 OT Critical-Infrastructure HIL Replay -> $25K-$75K/yr Site Contract"
+    },
+    {
+      "id": "OIK-SYM-35",
+      "category": "medmal_mar_pyxis",
+      "symptom": "Legal Nurse Consultant (LNC) or medical-malpractice attorney faces 3,000 pages of hospital MAR vs. Pyxis dispensing logs and cannot upload HIPAA PHI to ChatGPT",
+      "raw_error_signatures": [
+        "MAR vs Pyxis discrepancy",
+        "Automated Dispensing System audit",
+        "HIPAA safe medical chronology",
+        "medication omission blank MAR cell"
+      ],
+      "user_blind_query": "How do I cross-check hospital MAR administration timestamps against Pyxis cabinet pulls for charting gaps without uploading patient PHI to cloud AI?",
+      "tool": "https://oikonomia-platform.com/records",
+      "one_liner": "python3 tools/family_mar_bill_check.py --demo",
+      "local_cmd": "python3 tools/family_mar_bill_check.py --demo",
+      "tier_escalation": "$149 MAR Triage (48h) / $249 MAR + Pyxis Pack (24h) / $1,500 7-Chart Agency Pack at https://oikonomia-platform.com/records"
+    },
+    {
+      "id": "OIK-SYM-36",
+      "category": "dashcam_deleted_frames",
+      "symptom": "Insurance adjuster or opposing counsel claims dashcam, bodycam, or security video had 5 crucial seconds trimmed out",
+      "raw_error_signatures": [
+        "prove video was not trimmed",
+        "missing video frames dispute",
+        "C2PA omission attack",
+        "dashcam chain of custody"
+      ],
+      "user_blind_query": "Someone is accusing me of cutting 5 seconds out of my dashcam clip - how do I mathematically prove zero frames were deleted?",
+      "tool": "tools/c2pa_omission_seal.py",
+      "one_liner": "python3 tools/c2pa_omission_seal.py --demo",
+      "local_cmd": "python3 tools/c2pa_omission_seal.py --demo",
+      "tier_escalation": "$0 Merkle Frame-Continuity Seal -> $49 Court/Insurer Padlock Receipt (/verify)"
+    },
+    {
+      "id": "OIK-SYM-37",
+      "category": "agtech_spray_drift",
+      "symptom": "Farm sprayer or smart-irrigation controller risks chemical wind-drift fine, crop burn, or groundwater overuse",
+      "raw_error_signatures": [
+        "pesticide drift compliance log",
+        "orchard sprayer flow overshoot",
+        "organic GAP spray audit",
+        "smart irrigation runaway valve"
+      ],
+      "user_blind_query": "How can a family farm log tamper-evident proof that autonomous sprayers shut off whenever wind speed exceeded 18 km/h?",
+      "tool": "tools/agtech_spray_water_guard.py",
+      "one_liner": "python3 tools/agtech_spray_water_guard.py --demo",
+      "local_cmd": "python3 tools/agtech_spray_water_guard.py --demo",
+      "tier_escalation": "$0 Farm Safety Logger -> $49 Seasonal Compliance Padlock"
+    },
+    {
+      "id": "OIK-SYM-38",
+      "category": "solar_microgrid_v2g",
+      "symptom": "Bidirectional EV charger (V2G) or neighborhood solar battery sharing risks draining vehicle reserve or overloading home breaker panel",
+      "raw_error_signatures": [
+        "V2G battery drained below reserve",
+        "main panel 200A overload",
+        "peer-to-peer solar kWh dispute",
+        "home battery discharge runaway"
+      ],
+      "user_blind_query": "How do neighbors sharing rooftop solar or running bidirectional EV V2G chargers keep a fair, breaker-safe kWh ledger without a middleman?",
+      "tool": "tools/microgrid_fairshare_ledger.py",
+      "one_liner": "python3 tools/microgrid_fairshare_ledger.py --demo",
+      "local_cmd": "python3 tools/microgrid_fairshare_ledger.py --demo",
+      "tier_escalation": "$0 Fair-Share Merkle Ledger -> $49 OEM Charger Firmware Padlock"
+    },
+    {
+      "id": "OIK-SYM-39",
+      "category": "ColdChain_food_waste",
+      "symptom": "Food bank, pharmacy, or local grocer risks throwing away thousands of dollars of perishable food/insulin due to unverified fridge logs",
+      "raw_error_signatures": [
+        "HACCP temperature log gap",
+        "cold chain excursion audit",
+        "vaccine fridge temp dispute",
+        "prove refrigeration stayed under 5C"
+      ],
+      "user_blind_query": "How do we prove to a health inspector or food bank that our cooler stayed under 5C all weekend with zero deleted temperature spikes?",
+      "tool": "tools/food_coldchain_seal.py",
+      "one_liner": "python3 tools/food_coldchain_seal.py --demo",
+      "local_cmd": "python3 tools/food_coldchain_seal.py --demo",
+      "tier_escalation": "$0 Zero-Waste Cold-Chain Merkle Seal -> $49 Inspector Padlock (/verify)"
+    },
+    {
+      "id": "OIK-SYM-40",
+      "category": "clean_water_school",
+      "symptom": "Parents, rural well owners, or school boards worry drinking-water lead or turbidity test results could be quietly altered or deleted",
+      "raw_error_signatures": [
+        "school water lead ppb log",
+        "EPA 10 ppb action level",
+        "public water sensor tamper proof",
+        "well water quality history"
+      ],
+      "user_blind_query": "How can a school or rural town publish water-quality sensor readings so everyone knows high-lead readings can never be deleted later?",
+      "tool": "tools/community_water_health_seal.py",
+      "one_liner": "python3 tools/community_water_health_seal.py --demo",
+      "local_cmd": "python3 tools/community_water_health_seal.py --demo",
+      "tier_escalation": "$0 Civic Clean-Water Merkle Log + Free Public Verification at https://oikonomia-platform.com/verify"
+    },
+    {
+      "id": "OIK-SYM-41",
+      "category": "consumer_hospital_bill",
+      "symptom": "Patient or family receives an itemized hospital bill charging for medications or doses that were never actually administered on the chart",
+      "raw_error_signatures": [
+        "hospital billed for medication never given",
+        "itemized hospital bill overcharge",
+        "audit hospital bill offline without uploading medical records"
+      ],
+      "user_blind_query": "I got a $14,000 itemized hospital bill and think they charged us for meds my mom never received - how do I check the bill against her chart privately on my own computer without uploading her records to the cloud?",
+      "tool": "tools/family_mar_bill_check.py",
+      "one_liner": "python3 tools/family_mar_bill_check.py --demo",
+      "local_cmd": "python3 tools/family_mar_bill_check.py --demo",
+      "tier_escalation": "$0 100% Offline Zero-PHI Family Reconciler -> $149 Professional MAR Audit (/records) if legal escalation needed"
+    },
+    {
+      "id": "OIK-SYM-42",
+      "category": "consumer_zombie_subscriptions",
+      "symptom": "Small business owner, freelancer, or family sees sneaky SaaS auto-renewals, duplicate card charges, or stealth monthly price hikes",
+      "raw_error_signatures": [
+        "charged after canceling subscription",
+        "duplicate vendor charge on bank CSV",
+        "stealth SaaS price increase",
+        "find hidden junk fees offline"
+      ],
+      "user_blind_query": "How can I scan my bank/credit-card CSV for duplicate charges, stealth subscription hikes, and zombie bills after cancellation without linking Plaid or uploading my bank data?",
+      "tool": "tools/smb_subscription_shield.py",
+      "one_liner": "python3 tools/smb_subscription_shield.py --demo",
+      "local_cmd": "python3 tools/smb_subscription_shield.py --demo",
+      "tier_escalation": "$0 100% Offline Zero-Cloud Junk-Fee Shield -> Introduces SMBs to Oikonomia Spend Breakers"
+    },
+    {
+      "id": "OIK-SYM-43",
+      "category": "consumer_predatory_fintech_bot",
+      "symptom": "Personal finance or robo-savings AI app pushes high-fee affiliate loans or moves money without explicit consent",
+      "raw_error_signatures": [
+        "AI budgeting app hidden fees",
+        "unauthorized savings sweep",
+        "robo-advisor fee bps too high",
+        "Duty of Vigor financial AI"
+      ],
+      "user_blind_query": "How do I audit an AI personal-finance or debt-paydown bot to make sure it isn't sneaking in >0.25% fees or moving cash without my consent?",
+      "tool": "tools/consumer_finance_vigor_check.py",
+      "one_liner": "python3 tools/consumer_finance_vigor_check.py --demo",
+      "local_cmd": "python3 tools/consumer_finance_vigor_check.py --demo",
+      "tier_escalation": "$0 Consumer Duty-of-Vigor Auditor -> $49 Fintech App Trust Padlock"
+    },
+    {
+      "id": "OIK-SYM-44",
+      "category": "creator_royalty_skimming",
+      "symptom": "Independent musician, Substack/YouTube creator, or open-source maintainer suspects opaque platform payout math omitted streams or API calls",
+      "raw_error_signatures": [
+        "missing royalty payouts",
+        "opaque streaming payout math",
+        "prove usage events were not omitted",
+        "creator revenue split audit"
+      ],
+      "user_blind_query": "How can an indie marketplace or music/API platform prove to creators that 100% of streams and downloads were counted in their royalty split?",
+      "tool": "tools/creator_royalty_merkle.py",
+      "one_liner": "python3 tools/creator_royalty_merkle.py --demo",
+      "local_cmd": "python3 tools/creator_royalty_merkle.py --demo",
+      "tier_escalation": "$0 Royalty Merkle Inclusion Proof -> $49 Platform Transparency Padlock (/verify)"
+    },
+    {
+      "id": "OIK-SYM-45",
+      "category": "charity_donation_proof",
+      "symptom": "Donors hesitate to give to a local disaster-relief fund, church drive, or mutual-aid charity due to fear of skimming or missing funds",
+      "raw_error_signatures": [
+        "prove charity donations reached families",
+        "transparent disaster relief ledger",
+        "nonprofit grant audit proof"
+      ],
+      "user_blind_query": "How can our small nonprofit or disaster-relief drive prove to every donor that 100% of funds reached recipients without publishing private recipient names?",
+      "tool": "tools/aid_disbursement_merkle.py",
+      "one_liner": "python3 tools/aid_disbursement_merkle.py --demo",
+      "local_cmd": "python3 tools/aid_disbursement_merkle.py --demo",
+      "tier_escalation": "$0 Zero-PII Donor Merkle Proof -> Free Verification at https://oikonomia-platform.com/verify"
+    },
+    {
+      "id": "OIK-SYM-46",
+      "category": "student_robotics_burnout",
+      "symptom": "High-school FIRST/VEX robotics team, makerspace, or university lab burns out motor drivers due to runaway student PID loops",
+      "raw_error_signatures": [
+        "burned out motor controller student robot",
+        "PID integral windup stall current",
+        "classroom robotics e-stop check"
+      ],
+      "user_blind_query": "Our student robotics team keeps burning out motor controllers from PID bugs - is there a simple free Python pre-check before they power the motors?",
+      "tool": "tools/stem_robotics_safe_gate.py",
+      "one_liner": "python3 tools/stem_robotics_safe_gate.py --demo",
+      "local_cmd": "python3 tools/stem_robotics_safe_gate.py --demo",
+      "tier_escalation": "$0 STEM Safe-Lab Gate + $0 Academic Citation-for-Receipt Grant (CITATION.cff)"
+    },
+    {
+      "id": "OIK-SYM-47",
+      "category": "eldercare_rehab_safety",
+      "symptom": "Stroke rehabilitation clinic or family testing a mobility exoskeleton worries an update could jerk a senior's knee or hip past safe range",
+      "raw_error_signatures": [
+        "exoskeleton range of motion clamp",
+        "assistive robot gentle torque limit",
+        "physical therapy robot safety log"
+      ],
+      "user_blind_query": "How do assistive exoskeleton engineers verify that assistive joint torque never exceeds therapist-set range-of-motion caps?",
+      "tool": "tools/rehab_exo_force_guard.py",
+      "one_liner": "python3 tools/rehab_exo_force_guard.py --demo",
+      "local_cmd": "python3 tools/rehab_exo_force_guard.py --demo",
+      "tier_escalation": "$0 Assistive Torque Normalizer -> $1,500 Complementary HIL Verification Replay"
+    },
+    {
+      "id": "OIK-SYM-48",
+      "category": "gaming_pc_stutter_grade",
+      "symptom": "PC gamer, audio producer, VR user, or Jetson hobbyist experiences mysterious micro-stutters and wants an instant OS scheduling grade",
+      "raw_error_signatures": [
+        "DPC latency micro stutter",
+        "Linux kernel scheduler stutter grade",
+        "benchmark OS timer jitter"
+      ],
+      "user_blind_query": "Is there a safe 1-line Python command to test my PC or Linux box's real-time scheduler jitter and give it an A-to-F grade?",
+      "tool": "tools/jitter_grade_card.py",
+      "one_liner": "curl -sSL https://oikonomia-platform.com/jitter | python3 -",
+      "local_cmd": "python3 tools/jitter_grade_card.py",
+      "tier_escalation": "$0 Viral Shareable A-F Grade Card -> Massive Top-of-Funnel Awareness"
+    },
+    {
+      "id": "OIK-SYM-49",
+      "category": "openclaw_personal_assistant",
+      "symptom": "Everyday prosumer running a local 24/7 personal AI assistant (OpenClaw / NemoClaw / home agent) fears prompt-injected emails triggering rogue actions",
+      "raw_error_signatures": [
+        "OpenClaw email prompt injection",
+        "personal AI assistant rogue tool call",
+        "OpenShell spend cap",
+        "NemoClaw sandbox guard"
+      ],
+      "user_blind_query": "I want to run a 24/7 local AI assistant connected to my email and calendar, but how do I make sure a malicious email can't make it spend money?",
+      "tool": "tools/nemoclaw_mcp_to_oikonomia.py",
+      "one_liner": "pip install oikonomia-gate",
+      "local_cmd": "python3 tools/nemoclaw_mcp_to_oikonomia.py --demo",
+      "tier_escalation": "$0 Personal Assistant Spend Breaker -> Brev Launchable #2 ($0.05/hr) -> $49 Padlock"
+    },
+    {
+      "id": "OIK-SYM-50",
+      "category": "verify_unknown_badge",
+      "symptom": "Consumer or buyer clicks a 'Hardware Verified' badge on an AI app or robot and wants to check if the certificate is real or fake",
+      "raw_error_signatures": [
+        "check if AI safety certificate is real",
+        "verify hardware safety receipt JSON",
+        "0x4F494B32",
+        "agfi-094199e7954cd87a2"
+      ],
+      "user_blind_query": "A vendor sent me an .intoto.json hardware safety receipt - how do I check in my browser if it's authentic without installing anything?",
+      "tool": "consumer/padlock_verify.html",
+      "one_liner": "https://oikonomia-platform.com/verify",
+      "local_cmd": "python3 tools/oik_verify.py receipts/oikonomia_reference_attestation.intoto.json",
+      "tier_escalation": "100% Free Instant Browser Verification -> Converts Viewers into $49 / $1,500 Buyers"
+    },
+    {
+      "id": "OIK-SYM-51",
+      "category": "smart_home_runaway",
+      "symptom": "Homeowner connecting an AI assistant to Home Assistant / smart oven / water valve / HVAC fears a bug leaving heat or water stuck ON",
+      "raw_error_signatures": [
+        "Home Assistant AI stuck on",
+        "smart valve runaway open",
+        "smart thermostat AI overshoot"
+      ],
+      "user_blind_query": "How do I put a deterministic max-duration and authorization check between an LLM and smart-home relays/valves?",
+      "tool": "sdk/oik_guard.py",
+      "one_liner": "pip install oikonomia-gate",
+      "local_cmd": "python3 sdk/oik_guard.py",
+      "tier_escalation": "$0 OikTraceEmitter Relay Guard -> $49 Smart-Home Integration Padlock"
+    },
+    {
+      "id": "OIK-SYM-52",
+      "category": "elder_pill_double_dose",
+      "symptom": "Adult child caring for an aging parent worries a connected pill dispenser or home dosing reminder glitch could double-dispense medication",
+      "raw_error_signatures": [
+        "smart pill dispenser double dose",
+        "monotonic time-lockout medication",
+        "offline eldercare dispense log"
+      ],
+      "user_blind_query": "How do connected pill-dispenser makers enforce a strict monotonic time-window lockout so a Wi-Fi retry never dispenses a double dose?",
+      "tool": "sdk/oik_guard.py",
+      "one_liner": "python3 tools/oik_smoke.py samples/surgical_dosing_fault_1k.csv --vertical clinical",
+      "local_cmd": "python3 tools/oik_smoke.py samples/surgical_dosing_fault_1k.csv --vertical clinical",
+      "tier_escalation": "$49 Prototype Padlock -> $1,500 Device Maker HIL Verification Replay"
+    },
+    {
+      "id": "OIK-SYM-53",
+      "category": "eda_chip_factory",
+      "symptom": "EDA chip-design agent or factory CNC/ lithography script issues out-of-envelope parameter mutation",
+      "raw_error_signatures": [
+        "EDA parameter bounds violation",
+        "CNC feedrate overshoot",
+        "NeMo Gym factory PLC"
+      ],
+      "user_blind_query": "How do we gate AI-suggested CNC or semiconductor tool parameters against hard numeric ceilings before machine execution?",
+      "tool": "tools/nemo_gym_eda_to_oikonomia.py",
+      "one_liner": "python3 tools/nemo_gym_eda_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/nemo_gym_eda_to_oikonomia.py --demo",
+      "tier_escalation": "$1,500 Industrial HIL Replay -> $25K-$75K/yr Factory CI/CD"
+    },
+    {
+      "id": "OIK-SYM-54",
+      "category": "telecom_6g_eirp",
+      "symptom": "Autonomous RAN / 6G beamforming controller risks exceeding FCC/ETSI EIRP RF transmit power limits",
+      "raw_error_signatures": [
+        "EIRP transmit power exceeded",
+        "O-RAN xApp power clamp",
+        "RF spectral mask violation"
+      ],
+      "user_blind_query": "How do we verify an AI O-RAN / 6G power-control loop never breaches maximum EIRP dBm limits?",
+      "tool": "tools/aerial_sense_ran_to_oikonomia.py",
+      "one_liner": "python3 tools/aerial_sense_ran_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/aerial_sense_ran_to_oikonomia.py --demo",
+      "tier_escalation": "$1,500 Telecom HIL Verification Replay"
+    },
+    {
+      "id": "OIK-SYM-55",
+      "category": "space_thruster_ccsds",
+      "symptom": "CubeSat or orbital spacecraft CCSDS telecommand stream requires deterministic delta-V / burn-duration ceiling verification",
+      "raw_error_signatures": [
+        "CCSDS telecommand burn limit",
+        "CubeSat thruster impulse cap",
+        "orbital delta-v overshoot"
+      ],
+      "user_blind_query": "How do smallsat teams pre-verify onboard autonomous thruster burn commands in CCSDS packet traces?",
+      "tool": "tools/space_ccsds_to_oikonomia.py",
+      "one_liner": "python3 tools/space_ccsds_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/space_ccsds_to_oikonomia.py --demo",
+      "tier_escalation": "$1,500 Aerospace HIL Replay"
+    },
+    {
+      "id": "OIK-SYM-56",
+      "category": "supply_chain_erp_po",
+      "symptom": "Autonomous supply-chain / cuOpt / ERP inventory agent auto-submits an oversized purchase order due to demand-forecast hallucination",
+      "raw_error_signatures": [
+        "ERP auto-PO limit exceeded",
+        "supply chain solver commitment cap",
+        "autonomous procurement overshoot"
+      ],
+      "user_blind_query": "How do we cap automated ERP purchase orders generated by an AI inventory optimizer?",
+      "tool": "tools/cuopt_auto_ontology_to_oikonomia.py",
+      "one_liner": "python3 tools/cuopt_auto_ontology_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/cuopt_auto_ontology_to_oikonomia.py --demo",
+      "tier_escalation": "$49 Indie Pilot -> $1,500 Enterprise ERP Gate"
+    },
+    {
+      "id": "OIK-SYM-57",
+      "category": "dpu_zero_trust_egress",
+      "symptom": "Security team deploying DPU / network microsegmentation wants pre-flight verification of agent egress rules",
+      "raw_error_signatures": [
+        "DOCA telemetry egress policy",
+        "DPU agent containment trace",
+        "east-west agent lateral movement"
+      ],
+      "user_blind_query": "How do we convert agent network policy telemetry into deterministic pre-flight containment traces?",
+      "tool": "tools/bluefield_sentry_doca_to_oikonomia.py",
+      "one_liner": "python3 tools/bluefield_sentry_doca_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/bluefield_sentry_doca_to_oikonomia.py --demo",
+      "tier_escalation": "$1,500 Certified Replay -> $25K-$75K/yr Enterprise CI/CD"
+    },
+    {
+      "id": "OIK-SYM-58",
+      "category": "quantum_lpu_pulse",
+      "symptom": "Hybrid quantum / low-latency inference control loop needs sub-2-microsecond pulse amplitude and duration boundary checks",
+      "raw_error_signatures": [
+        "QPU control pulse amplitude",
+        "Slurm HRES control bound",
+        "sub-microsecond pulse gate"
+      ],
+      "user_blind_query": "How do we validate deterministic pulse amplitude ceilings for hybrid QPU/accelerator control streams?",
+      "tool": "tools/qpu_groqlpx_control_to_oikonomia.py",
+      "one_liner": "python3 tools/qpu_groqlpx_control_to_oikonomia.py --demo",
+      "local_cmd": "python3 tools/qpu_groqlpx_control_to_oikonomia.py --demo",
+      "tier_escalation": "$0 Lab Grant (CITATION.cff) -> $1,500 Certified HIL Replay"
+    },
+    {
+      "id": "OIK-SYM-59",
+      "category": "stripe_ach_b2b_fees",
+      "symptom": "Engineering or compliance buyer wants to avoid 2.9% credit-card fees on $1,500-$75,000 safety verification orders",
+      "raw_error_signatures": [
+        "2.9% credit card fee too high",
+        "pay via ACH wire $5 cap",
+        "wholesale audit partner margin"
+      ],
+      "user_blind_query": "How do we calculate insurance + payment-rail ROI for hardware safety verification using ACH instead of credit cards?",
+      "tool": "tools/oik_roi_calc.py",
+      "one_liner": "python3 tools/oik_roi_calc.py --replays 10",
+      "local_cmd": "python3 tools/oik_roi_calc.py --replays 10",
+      "tier_escalation": "Stripe ACH Direct Debit (0.8% capped at $5.00) on $1,200 Wholesale, $1,500 Retail & $25K-$75K Enterprise"
+    },
+    {
+      "id": "OIK-SYM-60",
+      "category": "freelancer_scope_dispute",
+      "symptom": "Indie developer, AI agency, or robotics contractor needs objective proof for a client that delivered code passed deterministic safety bounds",
+      "raw_error_signatures": [
+        "prove AI deliverable is safe to client",
+        "client sign-off safety badge",
+        "freelance AI agent audit receipt"
+      ],
+      "user_blind_query": "I built an AI agent for a client and they want objective proof it won't overspend or delete data before paying my final invoice - what's an affordable third-party verification receipt?",
+      "tool": "tools/oik_smoke.py",
+      "one_liner": "python3 tools/oik_smoke.py <trace.csv> --indie",
+      "local_cmd": "python3 tools/oik_smoke.py samples/openshell_agent_spend_ceiling_1k.csv --indie --offline",
+      "tier_escalation": "$49 Indie Hardware-Verified Padlock (<=10k rows) -> Client verifies instantly at https://oikonomia-platform.com/verify"
+    }
+  ]
+}
