@@ -119,6 +119,7 @@ def main() -> None:
     ap.add_argument("trace_csv", help="Path to sanitized 4-column OIK-TRACE-v1 CSV")
     ap.add_argument("--vertical", choices=["robotics", "agent", "clinical", "finance"], default="robotics")
     ap.add_argument("--cap", type=int, default=250000, help="Hardware cap_limit threshold (uint64)")
+    ap.add_argument("--indie", action="store_true", help="Request $49 Indie/Prosumer Hardware-Verified Padlock (<=10,000 rows)")
     ap.add_argument("--certified", action="store_true", help="Request unwatermarked certified 100k-1M AWS F2 replay ($1,500)")
     ap.add_argument("--partner-code", default="", help="Optional Wholesale Audit Partner token ($1,200 net)")
     ap.add_argument("--offline", action="store_true", help="Skip live S3 preflight upload and emit local order packet only")
@@ -132,12 +133,12 @@ def main() -> None:
     rows, trace_sha256, max_val, raw_bytes = validate_trace(csv_path)
     now_utc = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
-    if rows > FREE_ROW_LIMIT or args.certified:
+    if rows > FREE_ROW_LIMIT or args.certified or args.indie:
         out_path = Path(args.out) if args.out else csv_path.with_name("CERTIFIED_REPLAY_ORDER.json")
         checkout_url = f"{FALLBACK_STRIPE_URL}?client_reference_id={trace_sha256}"
         staging_mode = "LOCAL_HASH_TAGGED_FALLBACK"
         s3_key = f"staged/{trace_sha256}.csv"
-        price_usd = 1500
+        price_usd = 49 if (args.indie and rows <= 10_000 and not args.certified) else 1500
 
         if not args.offline:
             try:
