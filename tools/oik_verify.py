@@ -149,5 +149,8 @@ def main() -> None:
         print(badge_md)
 
 
+    print("[OIKONOMIA LAYER-0 VERIFIED]")
+
+
 if __name__ == "__main__":
     main()
