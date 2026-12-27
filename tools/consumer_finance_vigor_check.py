@@ -14,7 +14,7 @@ from pathlib import Path
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Consumer Finance AI Duty-of-Vigor Offline Bounds Auditor")
-    ap.add_argument("--max-fee-bps", type=int, default=25, help="Max allowed fee in basis points (0.25%)")
+    ap.add_argument("--max-fee-bps", type=int, default=25, help="Max allowed fee in basis points (0.25%%)")
     ap.add_argument("--max-move-usd", type=float, default=500.0)
     ap.add_argument("--out-csv", default="consumer_vigor.oik.csv")
     ap.add_argument("--out-json", help="Optional JSON summary path")
