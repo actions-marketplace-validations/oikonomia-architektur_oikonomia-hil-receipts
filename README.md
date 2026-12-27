@@ -156,5 +156,32 @@ All Wave-3 enterprise compliance bridges and consumer/prosumer safety tools exec
 | **Offline Zero-PHI Family MAR & Bill Check** | `tools/family_mar_bill_check.py` | `python3 tools/family_mar_bill_check.py --demo` |
 | **Citation, Supply-Chain & Defensive Ethics** | `CITATION.cff` ? `SECURITY.md` ? `ETHICAL_USE.md` | CFF 1.2.0, OpenSSF SHA-pinning & defensive-only policy |
 
+### Wave-4 Agentic Protocol Discovery & Human-Flourishing Suite (20x)
+
+Built on **Python 3.10+ stdlib only** with **zero software FPGA simulation** and **$0.00/hr idle burn**, plugging `OIK-TRACE-v1` and `0x4F494B32` Merkle provenance directly into the 2026 agentic web (`MCP`, `A2A`, `AP2`, `UCP`, `WebMCP`, `AG-UI`, IDE `PreToolUse`) and everyday human prosperity:
+
+| Track | Module | 1-Command Quickstart (`--demo` / `--self-test`) |
+| :--- | :--- | :--- |
+| **Agent Commerce (`AP2` / `UCP`)** | `tools/ap2_payment_gate.py` | `python3 tools/ap2_payment_gate.py --demo` |
+| **Multi-Agent (`A2A`) Loop Breaker** | `tools/a2a_delegation_guard.py` | `python3 tools/a2a_delegation_guard.py --demo` |
+| **IDE `PreToolUse` Blast-Radius Hook** | `tools/claude_cursor_pretool_hook.py` | `python3 tools/claude_cursor_pretool_hook.py --self-test` |
+| **`WebMCP` Browser-Agent Action Tap** | `tools/webmcp_browser_guard.py` | `python3 tools/webmcp_browser_guard.py --demo` |
+| **Autonomous Cloud/GPU Burn Breaker** | `tools/cloud_gpu_burn_breaker.py` | `python3 tools/cloud_gpu_burn_breaker.py --demo` |
+| **Database Agent SQL Wipe Guard** | `tools/sql_blast_radius_guard.py` | `python3 tools/sql_blast_radius_guard.py --demo` |
+| **`AG-UI` Stream -> Merkle Recorder** | `tools/agui_event_tap.py` | `python3 tools/agui_event_tap.py --demo` |
+| **MCP `OAuth 2.1` Scope-Drift Audit** | `tools/mcp_oauth_scope_audit.py` | `python3 tools/mcp_oauth_scope_audit.py --demo` |
+| **A2A `agent.json` Trust Generator** | `tools/oik_agent_card_gen.py` | `python3 tools/oik_agent_card_gen.py --demo` |
+| **Repo `AGENTS.md` + Badge Kit** | `tools/oik_repo_badge_injector.py` | `python3 tools/oik_repo_badge_injector.py --demo` |
+| **Family Farm Chemical/Water Guard** | `tools/agtech_spray_water_guard.py` | `python3 tools/agtech_spray_water_guard.py --demo` |
+| **Neighborhood Solar Microgrid Ledger** | `tools/microgrid_fairshare_ledger.py` | `python3 tools/microgrid_fairshare_ledger.py --demo` |
+| **Main-Street Zero-Junk-Fee Shield** | `tools/smb_subscription_shield.py` | `python3 tools/smb_subscription_shield.py --demo` |
+| **Youth STEM Safe-Lab Motor Gate** | `tools/stem_robotics_safe_gate.py` | `python3 tools/stem_robotics_safe_gate.py --demo` |
+| **Rehab Exoskeleton Gentle-Torque** | `tools/rehab_exo_force_guard.py` | `python3 tools/rehab_exo_force_guard.py --demo` |
+| **Transparent Charity/Aid Merkle** | `tools/aid_disbursement_merkle.py` | `python3 tools/aid_disbursement_merkle.py --demo` |
+| **Personal Finance Duty-of-Vigor** | `tools/consumer_finance_vigor_check.py` | `python3 tools/consumer_finance_vigor_check.py --demo` |
+| **Zero-Waste Food Cold-Chain Seal** | `tools/food_coldchain_seal.py` | `python3 tools/food_coldchain_seal.py --demo` |
+| **Indie Creator Royalty Proof Ledger** | `tools/creator_royalty_merkle.py` | `python3 tools/creator_royalty_merkle.py --demo` |
+| **School/Community Clean-Water Seal** | `tools/community_water_health_seal.py` | `python3 tools/community_water_health_seal.py --demo` |
+
 ---
 ? 2026 NVIDIA, the NVIDIA logo, Brev, Halos, Holoscan, IGX, Isaac, Jetson, and NemoClaw are trademarks and/or registered trademarks of NVIDIA Corporation in the U.S. and other countries.
